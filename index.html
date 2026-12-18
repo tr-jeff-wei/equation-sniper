@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>國中一元一次方程式展開練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef4fb;
+    --grid:rgba(70,120,190,.14);
+    --card:#ffffff;
+    --ink:#1d2b45;
+    --muted:#5b6b85;
+    --line:#1d2b45;
+    --accent:#2563eb;
+    --accent-soft:#dbeafe;
+    --hl:#fde68a;
+    --good:#15803d;
+    --good-soft:#dcfce7;
+    --bad:#dc2626;
+    --bad-soft:#fee2e2;
+    --chip:#fef3c7;
+    --shadow:rgba(29,43,69,.9);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101827;
+      --grid:rgba(120,160,230,.12);
+      --card:#1a2438;
+      --ink:#e8eefb;
+      --muted:#9db0cf;
+      --line:#c7d5f2;
+      --accent:#60a5fa;
+      --accent-soft:#1e3a5f;
+      --hl:#92600a;
+      --good:#4ade80;
+      --good-soft:#14532d;
+      --bad:#f87171;
+      --bad-soft:#5b1d1d;
+      --chip:#3a2f10;
+      --shadow:rgba(0,0,0,.85);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    color:var(--ink);
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      var(--bg);
+    background-size:28px 28px,28px 28px,auto;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+  .hidden{display:none !important}
+
+  /* 直式分數：分子在上、分母在下，中間一條分數線 */
+  .frac{
+    display:inline-block;vertical-align:middle;text-align:center;
+    margin:0 .1em;font-size:.84em;line-height:1.14;white-space:nowrap;
+  }
+  .frac-num,.frac-den{display:block;padding:0 .22em;white-space:nowrap}
+  .frac-num{padding-bottom:.05em}
+  .frac-den{
+    border-top:max(2px,.08em) solid currentColor;
+    padding-top:.07em;margin-top:.05em;
+  }
+
+  .intro{text-align:center;margin:6px 0 14px}
+  .intro h1{font-size:clamp(24px,5.5vw,34px);font-weight:900;margin:0 0 8px;letter-spacing:.02em}
+  .intro p{margin:0;color:var(--muted);font-size:15px;line-height:1.6}
+  .rule{
+    display:inline-block;margin-top:12px;padding:7px 16px;border-radius:999px;
+    background:var(--chip);border:2px solid var(--line);font-weight:700;font-size:14.5px;
+  }
+  .rule b{background:linear-gradient(transparent 55%, var(--hl) 55%);padding:0 2px}
+
+  .mode-toggle{
+    display:flex;gap:0;max-width:420px;margin:16px auto 18px;
+    border:2.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);
+    box-shadow:4px 4px 0 var(--shadow);
+  }
+  .mode-toggle button{
+    flex:1;border:0;background:transparent;color:var(--ink);
+    font-weight:900;font-size:16px;padding:10px 6px;
+  }
+  .mode-toggle button[aria-pressed="true"]{background:var(--accent);color:#fff}
+
+  /* ---------- game ---------- */
+  .hud{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+  .hud .chip{
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:5px 14px;font-weight:900;font-size:15px;white-space:nowrap;
+  }
+  .hud .chip b{color:var(--accent)}
+  .hud .hearts{color:var(--bad);letter-spacing:2px}
+  .hud .hearts .lost{color:var(--muted);opacity:.45}
+  .hud .sound-btn{
+    margin-left:auto;border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px;min-height:36px;white-space:nowrap;
+  }
+  .timerbar{
+    height:12px;border:2px solid var(--line);border-radius:999px;background:var(--card);
+    overflow:hidden;margin-bottom:12px;
+  }
+  .timerbar i{display:block;height:100%;width:100%;background:var(--good);border-radius:999px}
+  .timerbar i.low{background:var(--bad)}
+
+  .qbanner{
+    background:var(--card);border:2.5px solid var(--line);border-radius:18px;
+    box-shadow:5px 5px 0 var(--shadow);
+    padding:14px 18px;margin-bottom:12px;text-align:center;
+  }
+  .qbanner .cat{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-weight:900;font-size:13px;padding:3px 12px;border-radius:999px;letter-spacing:.06em;
+  }
+  .qbanner .qtext{font-size:clamp(28px,7vw,40px);font-weight:900;margin:6px 0 2px;line-height:1.35;word-break:break-word}
+  .qbanner .hint{margin:0;color:var(--muted);font-size:14px;font-weight:500}
+  .qbanner .hint b{color:var(--bad)}
+
+  .game-layout{display:flex;gap:14px;align-items:stretch}
+  .scene{
+    flex:1 1 auto;min-width:0;
+    position:relative;height:clamp(450px,64vh,580px);
+    border:3px solid var(--line);border-radius:22px;overflow:hidden;
+    box-shadow:6px 6px 0 var(--shadow);
+    background:#bfe3f5;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  @media (hover:hover) and (pointer:fine){
+    .scene.playing{cursor:none}
+    .scene.playing button{cursor:none}
+    .scene .overlay,.scene .overlay button{cursor:pointer}
+  }
+  .scene .backdrop{position:absolute;inset:0;width:100%;height:100%}
+  .alarm{animation:alarmBlink .7s steps(2,start) infinite}
+  @keyframes alarmBlink{50%{opacity:.15}}
+  .scene.recoil{animation:recoil .16s ease}
+  @keyframes recoil{30%{transform:translateY(4px)}}
+  .scope-vignette{
+    position:absolute;inset:0;pointer-events:none;z-index:30;
+    background:radial-gradient(ellipse at center, transparent 52%, rgba(4,10,20,.5) 100%);
+  }
+  .flash{position:absolute;inset:0;pointer-events:none;z-index:31;opacity:0}
+  .flash.red{background:rgba(220,38,38,.35)}
+  .flash.blue{background:rgba(37,99,235,.3)}
+  .flash.go{animation:flashGo .45s ease}
+  @keyframes flashGo{0%{opacity:1}100%{opacity:0}}
+
+  #crosshair{
+    position:absolute;z-index:60;width:96px;height:96px;pointer-events:none;
+    transform:translate(-50%,-50%);opacity:0;transition:opacity .15s ease;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));
+  }
+  .police-car{
+    position:absolute;left:8px;bottom:4px;width:min(252px,44vw);z-index:24;
+    pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));
+  }
+  .police-car.alert{animation:carAlert .18s ease}
+  @keyframes carAlert{30%{transform:translateY(2px)}}
+  .siren-red{animation:sirenBlink .55s steps(2,start) infinite}
+  .siren-blue{animation:sirenBlink .55s steps(2,start) infinite;animation-delay:.275s}
+  @keyframes sirenBlink{50%{opacity:.2}}
+
+  /* 犯人追蹤資訊版（右側） */
+  .robber-panel{
+    flex:0 0 172px;min-height:0;display:flex;flex-direction:column;
+    background:var(--card);border:3px solid var(--line);border-radius:22px;
+    box-shadow:6px 6px 0 var(--shadow);padding:14px 12px 12px;
+  }
+  .robber-panel h2{margin:0;font-size:18px;font-weight:900;text-align:center}
+  .robber-panel .rp-sub{margin:2px 0 10px;color:var(--muted);font-size:12.5px;font-weight:700;text-align:center}
+  .rp-counts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+  .rp-counts span{
+    border:2px solid var(--line);border-radius:12px;padding:4px 2px 5px;
+    text-align:center;font-size:12.5px;font-weight:900;line-height:1.25;
+  }
+  .rp-counts b{display:block;font-size:20px;line-height:1.15}
+  .rp-counts .rp-caught{background:var(--good-soft);color:var(--good)}
+  .rp-counts .rp-escaped{background:#ffedd5;color:#c2410c}
+  .robber-grid{
+    flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);
+    grid-template-rows:repeat(12,minmax(0,1fr));gap:5px;
+  }
+  .robber-cell{
+    position:relative;min-height:0;overflow:hidden;display:grid;place-items:center;
+    border:2px solid var(--line);border-radius:9px;background:var(--bg);
+  }
+  .robber-cell svg{width:92%;height:92%}
+  .robber-cell.is-pending{opacity:.5;filter:grayscale(.8)}
+  .robber-cell.is-caught{background:var(--good-soft);border-color:var(--good)}
+  .robber-cell.is-escaped{background:#ffedd5;border-color:#ea580c}
+  .ya-badge{
+    position:absolute;right:0;bottom:0;transform:rotate(-6deg);
+    background:#ea580c;color:#fff;font-size:7px;font-weight:900;line-height:1;
+    padding:1.5px 2.5px;border-radius:4px;letter-spacing:.02em;
+  }
+  .rp-legend{
+    margin:10px 0 0;color:var(--muted);font-size:12px;font-weight:700;
+    line-height:1.65;text-align:center;
+  }
+  .rp-legend .lg-caught{color:var(--good)}
+  .rp-legend .lg-escaped{color:#c2410c}
+  .puff{
+    position:absolute;z-index:28;width:16px;height:16px;border-radius:50%;pointer-events:none;
+    border:3px solid rgba(255,255,255,.9);background:rgba(120,120,120,.35);
+    transform:translate(-50%,-50%);animation:puffGo .45s ease forwards;
+  }
+  @keyframes puffGo{to{width:52px;height:52px;opacity:0}}
+  .float-score{
+    position:absolute;z-index:34;pointer-events:none;font-weight:900;font-size:24px;
+    color:#fbbf24;text-shadow:0 2px 0 #1d2b45,0 0 8px rgba(0,0,0,.4);
+    transform:translate(-50%,-100%);animation:floatUp 1s ease forwards;white-space:nowrap;
+  }
+  @keyframes floatUp{to{transform:translate(-50%,-190%);opacity:0}}
+
+  .runner{
+    position:absolute;z-index:10;width:136px;padding:0;border:0;background:transparent;
+    transform-origin:50% 100%;min-height:0;-webkit-tap-highlight-color:transparent;
+  }
+  .runner .sign{
+    display:block;background:#fffdf2;color:#1d2b45;border:3px solid #1d2b45;border-radius:12px;
+    padding:6px 8px;font-weight:900;font-size:17px;line-height:1.35;text-align:center;
+    box-shadow:3px 3px 0 rgba(29,43,69,.55);word-break:break-word;position:relative;z-index:2;
+    transition:transform .35s ease, background .2s ease, border-color .2s ease;
+  }
+  .runner .sign .letter{
+    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+    background:#1d2b45;color:#fff;font-size:14px;margin-right:5px;vertical-align:middle;
+  }
+  .runner .person{display:block;width:88px;height:122px;margin:-4px auto 0;overflow:visible}
+  .runner .shadow{
+    display:block;width:74px;height:14px;margin:-8px auto 0;border-radius:50%;
+    background:rgba(10,20,35,.3);
+  }
+  .runner .bob{animation:bob .26s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+  .runner .leg{transform-box:fill-box;transform-origin:50% 0;animation:swing .26s ease-in-out infinite alternate}
+  .runner .leg-r{animation-direction:alternate-reverse}
+  @keyframes swing{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+  .runner .stamp{
+    position:absolute;left:50%;top:44%;z-index:3;pointer-events:none;
+    transform:translate(-50%,-50%) rotate(-14deg) scale(2.4);opacity:0;
+    font-weight:900;font-size:25px;letter-spacing:.08em;padding:2px 12px;border-radius:8px;
+    border:4px solid currentColor;background:rgba(255,255,255,.85);white-space:nowrap;
+  }
+  .runner.caught .stamp{color:var(--bad);animation:stampIn .3s ease forwards}
+  .runner.escaped .stamp{color:#475569;animation:stampIn .3s ease forwards}
+  .runner.hurt .stamp{color:var(--bad);animation:stampIn .3s ease forwards}
+  @keyframes stampIn{to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
+  .runner.caught .bob,.runner.caught .leg,
+  .runner.hurt .bob,.runner.hurt .leg,
+  .runner.safe .leg{animation:none}
+  .runner.caught .sign{transform:rotate(-9deg) translateY(10px);background:#e2e8f0}
+  .runner.caught .person{filter:grayscale(.35)}
+  .runner.safe .sign{border-color:var(--good);background:var(--good-soft)}
+  .runner.safe .sign .letter{background:var(--good)}
+  .runner.safe .bob{animation:celebrate .4s ease-in-out infinite alternate}
+  @keyframes celebrate{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+  .runner.hurt .sign{border-color:var(--bad);background:var(--bad-soft);transform:rotate(7deg)}
+  .runner.hurt .person{transform:rotate(-7deg)}
+  .runner.escaped{opacity:.75}
+  .runner.escaped .sign{background:#e2e8f0}
+
+  .overlay{
+    position:absolute;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    background:rgba(8,15,28,.58);padding:16px;overflow-y:auto;
+  }
+  .overlay .panel{
+    background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:20px;
+    box-shadow:6px 6px 0 var(--shadow);padding:24px 24px 20px;max-width:480px;width:100%;
+    text-align:center;margin:auto;
+  }
+  .overlay h2{margin:0 0 10px;font-size:26px;font-weight:900}
+  .overlay p{margin:0 0 12px;color:var(--muted);font-size:15.5px;line-height:1.75;text-align:left}
+  .overlay p b{color:var(--ink)}
+  .overlay .big-score{font-size:52px;font-weight:900;line-height:1.1;margin:4px 0}
+  .overlay .rank{font-size:19px;font-weight:900;color:var(--accent);margin:0 0 12px;text-align:center}
+  .overlay .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+  .overlay .stats span{
+    border:2px solid var(--line);border-radius:999px;padding:4px 13px;font-weight:900;font-size:14.5px;
+  }
+  .overlay .missed-list{text-align:left;margin:0 0 14px;max-height:180px;overflow-y:auto}
+  .overlay .missed-list h3{font-size:15px;font-weight:900;margin:0 0 8px}
+  .overlay .missed-list button{
+    display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;
+    border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+    padding:9px 13px;margin-bottom:7px;font-size:14.5px;font-weight:700;
+  }
+  .overlay .missed-list .go{color:var(--accent);font-weight:900;flex:none}
+  .btn-primary{
+    border:2.5px solid var(--line);border-radius:16px;padding:13px 30px;
+    font-weight:900;font-size:18px;background:var(--accent);color:#fff;
+    box-shadow:4px 4px 0 var(--shadow);
+  }
+  .btn-primary:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+  .btn-ghost{
+    border:2.5px solid var(--line);border-radius:16px;padding:12px 22px;margin-left:10px;
+    font-weight:900;font-size:16px;background:var(--card);color:var(--ink);
+  }
+
+  .g-explain{
+    display:none;margin-top:14px;background:var(--card);border:2.5px solid var(--line);
+    border-radius:18px;box-shadow:5px 5px 0 var(--shadow);padding:18px 20px;
+  }
+  .g-explain.show{display:block;animation:rise .3s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .g-explain .verdict{font-size:20px;font-weight:900;margin:0 0 8px}
+  .g-explain .verdict.good{color:var(--good)}
+  .g-explain .verdict.bad{color:var(--bad)}
+  .g-explain .trap{font-size:16px;font-weight:900;margin:0 0 8px}
+  .g-explain .trap span{background:linear-gradient(transparent 55%, var(--hl) 55%);padding:0 3px}
+  .g-explain .step{
+    background:var(--accent-soft);border-radius:14px;padding:13px 16px;
+    font-size:clamp(17px,4.6vw,20px);font-weight:700;line-height:1.55;margin:0 0 10px;word-break:break-word;
+  }
+  .g-explain .why{margin:0 0 16px;color:var(--muted);font-size:15.5px;line-height:1.7}
+  .g-explain .next-btn{width:100%}
+
+  /* ---------- practice ---------- */
+  .practice-wrap{max-width:680px;margin:0 auto}
+  .meta{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .meta .count{font-weight:900;font-size:15px;white-space:nowrap}
+  .bar{flex:1;min-width:36px;height:12px;border:2px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .35s ease}
+  .score{font-weight:900;font-size:15px;white-space:nowrap;color:var(--accent)}
+  .index-btn{
+    border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px;min-height:36px;
+  }
+  .index-grid{display:none;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+  .index-grid.open{display:grid}
+  .index-grid button{
+    border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+    font-weight:900;font-size:16px;padding:8px 0;
+  }
+  .index-grid button.current{background:var(--accent);color:#fff}
+  .index-grid button.done-good{box-shadow:inset 0 -5px 0 var(--good)}
+  .index-grid button.done-bad{box-shadow:inset 0 -5px 0 var(--bad)}
+  .card{
+    background:var(--card);border:2.5px solid var(--line);border-radius:22px;
+    box-shadow:6px 6px 0 var(--shadow);padding:24px 22px 22px;
+  }
+  .card .cat{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-weight:900;font-size:13px;padding:4px 12px;border-radius:999px;letter-spacing:.06em;
+  }
+  .prompt{margin:16px 0 4px;color:var(--muted);font-size:15px;font-weight:500}
+  .question{font-size:clamp(30px,8vw,42px);font-weight:900;margin:2px 0 22px;line-height:1.35;word-break:break-word}
+  .opts{display:grid;gap:12px}
+  .opt{
+    display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+    border:2.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);
+    padding:14px 16px;font-size:clamp(19px,5vw,23px);font-weight:700;line-height:1.35;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .opt:not(:disabled):hover{background:var(--accent-soft)}
+  .opt:not(:disabled):active{transform:scale(.985)}
+  .opt .letter{
+    flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);
+    display:grid;place-items:center;font-size:16px;font-weight:900;background:var(--card);
+  }
+  .opt .mark{margin-left:auto;font-weight:900;font-size:22px;flex:none}
+  .opt.correct{background:var(--good-soft);border-color:var(--good)}
+  .opt.correct .letter{background:var(--good);border-color:var(--good);color:#fff}
+  .opt.correct .mark{color:var(--good)}
+  .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+  .opt.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+  .opt.wrong .mark{color:var(--bad)}
+  .opt.dim{opacity:.55}
+  .opt:disabled{cursor:default}
+  .explain{display:none;margin-top:20px;border-top:2px dashed var(--muted);padding-top:18px}
+  .explain.show{display:block;animation:rise .3s ease}
+  .explain .verdict{font-size:19px;font-weight:900;margin:0 0 10px}
+  .explain .verdict.good{color:var(--good)}
+  .explain .verdict.bad{color:var(--bad)}
+  .explain .trap{font-size:16px;font-weight:900;margin:0 0 8px}
+  .explain .trap span{background:linear-gradient(transparent 55%, var(--hl) 55%);padding:0 3px}
+  .explain .step{
+    background:var(--accent-soft);border-radius:14px;padding:13px 16px;
+    font-size:clamp(17px,4.6vw,20px);font-weight:700;line-height:1.55;margin:0 0 10px;word-break:break-word;
+  }
+  .explain .why{margin:0;color:var(--muted);font-size:15.5px;line-height:1.7}
+  .nav{display:flex;gap:12px;margin-top:18px}
+  .nav button{
+    flex:1;border:2.5px solid var(--line);border-radius:16px;padding:13px 10px;
+    font-weight:900;font-size:17px;background:var(--card);color:var(--ink);
+    box-shadow:4px 4px 0 var(--shadow);
+  }
+  .nav button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+  .nav button:disabled{opacity:.4;box-shadow:none;cursor:default;transform:none}
+  .nav .next{background:var(--accent);color:#fff}
+  .summary{text-align:center}
+  .summary .big{font-size:clamp(40px,11vw,58px);font-weight:900;margin:8px 0 2px}
+  .summary .big small{font-size:.45em;color:var(--muted)}
+  .summary .msg{color:var(--muted);font-size:16px;line-height:1.7;margin:6px 0 18px}
+  .missed{text-align:left;margin:0 0 18px}
+  .missed h2{font-size:16px;font-weight:900;margin:0 0 10px}
+  .missed button{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;
+    border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
+    padding:11px 15px;margin-bottom:8px;font-size:15.5px;font-weight:700;text-align:left;
+  }
+  .missed button .go{color:var(--accent);font-weight:900;flex:none}
+  .perfect{font-size:17px;font-weight:900;color:var(--good);margin:0 0 18px}
+
+  @media (max-width:560px){
+    .runner{width:118px}
+    .runner .sign{font-size:15px;padding:5px 6px}
+    .runner .person{width:76px;height:106px}
+    .hud{gap:5px;flex-wrap:nowrap}
+    .hud .chip{font-size:12.5px;padding:4px 8px}
+    .hud .hearts{letter-spacing:1px}
+    .hud .sound-btn{font-size:12.5px;padding:4px 8px}
+    .scene{height:clamp(440px,66vh,540px)}
+  }
+  @media (max-width:720px){
+    .game-layout{flex-direction:column}
+    .robber-panel{flex:none;padding:12px}
+    .robber-panel .rp-sub{margin-bottom:8px}
+    .rp-counts{max-width:320px;width:100%;margin:0 auto 10px}
+    .robber-grid{flex:none;grid-template-columns:repeat(10,1fr);grid-template-rows:none}
+    .robber-cell{aspect-ratio:1}
+    .rp-legend{margin-top:8px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .g-explain.show,.explain.show{animation:none}
+    .bar i{transition:none}
+    .runner .bob,.runner .leg,.alarm{animation:none}
+    .scene.recoil,.police-car.alert,.siren-red,.siren-blue{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <h1>展開狙擊手：射擊錯誤答案</h1>
+    <p>一元一次方程式展開練習・共 30 題・每次數字都不同</p>
+    <span class="rule">搶匪數學不好，拿的一定是<b>錯誤答案</b>——射擊他們，保護拿正確答案的民眾！</span>
+  </header>
+
+  <div class="mode-toggle" role="group" aria-label="模式切換">
+    <button id="modeGameBtn" aria-pressed="true">狙擊遊戲</button>
+    <button id="modePracticeBtn" aria-pressed="false">練習模式</button>
+  </div>
+
+  <!-- ================= GAME ================= -->
+  <section id="gameMode">
+    <div class="hud">
+      <span class="chip" id="gCount">第 1 / 30</span>
+      <span class="chip">分數 <b id="gScore">0</b></span>
+      <span class="chip">逮捕 <b id="gArrested">0</b> / 60</span>
+      <span class="chip hearts" id="gHearts" aria-label="生命"></span>
+      <button class="sound-btn" id="soundBtn">音效開</button>
+    </div>
+    <div class="timerbar" aria-hidden="true"><i id="gTimerFill"></i></div>
+
+    <div class="qbanner">
+      <span class="cat" id="gCat">任務簡報</span>
+      <div class="qtext" id="gQuestion">準備好了嗎，狙擊手？</div>
+      <p class="hint" id="gHint">展開下面這題，射擊拿<b>錯誤答案</b>的搶匪，別誤傷拿正確答案的民眾。</p>
+    </div>
+
+    <div class="game-layout">
+    <div class="scene" id="scene" aria-label="銀行門口狙擊場景">
+      <svg class="backdrop" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8ec9ee"/><stop offset="1" stop-color="#dff2fd"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="560" fill="url(#sky)"/>
+        <circle cx="105" cy="78" r="38" fill="#ffd94d"/>
+        <g fill="#ffffff" opacity=".9">
+          <ellipse cx="240" cy="70" rx="62" ry="20"/><ellipse cx="285" cy="58" rx="44" ry="17"/>
+          <ellipse cx="700" cy="92" rx="70" ry="21"/><ellipse cx="748" cy="80" rx="46" ry="17"/>
+        </g>
+        <g fill="#9db8d2">
+          <rect x="8" y="180" width="96" height="250"/><rect x="112" y="140" width="78" height="290"/>
+          <rect x="712" y="150" width="84" height="280"/><rect x="804" y="195" width="92" height="235"/>
+        </g>
+        <g fill="#cfe4f5">
+          <rect x="26" y="205" width="20" height="26"/><rect x="58" y="205" width="20" height="26"/>
+          <rect x="26" y="252" width="20" height="26"/><rect x="58" y="252" width="20" height="26"/>
+          <rect x="130" y="170" width="18" height="24"/><rect x="158" y="170" width="18" height="24"/>
+          <rect x="130" y="216" width="18" height="24"/><rect x="158" y="216" width="18" height="24"/>
+          <rect x="730" y="180" width="18" height="24"/><rect x="758" y="180" width="18" height="24"/>
+          <rect x="730" y="226" width="18" height="24"/><rect x="758" y="226" width="18" height="24"/>
+          <rect x="824" y="222" width="20" height="26"/><rect x="856" y="222" width="20" height="26"/>
+          <rect x="824" y="268" width="20" height="26"/><rect x="856" y="268" width="20" height="26"/>
+        </g>
+        <!-- bank -->
+        <g stroke="#1d2b45" stroke-width="4">
+          <rect x="238" y="196" width="424" height="232" fill="#f3e2b8"/>
+          <polygon points="218,196 450,112 682,196" fill="#e8cf9a"/>
+          <rect x="218" y="196" width="464" height="20" fill="#d9bc7d"/>
+          <rect x="252" y="428" width="396" height="16" fill="#cbb27f"/>
+          <rect x="232" y="444" width="436" height="14" fill="#bfa26e"/>
+        </g>
+        <circle cx="450" cy="158" r="21" fill="#fff7dd" stroke="#1d2b45" stroke-width="4"/>
+        <text x="450" y="167" text-anchor="middle" font-size="24" font-weight="900" fill="#1d2b45">$</text>
+        <rect x="368" y="222" width="164" height="44" rx="8" fill="#1d2b45"/>
+        <text x="450" y="255" text-anchor="middle" font-size="30" font-weight="900" fill="#ffd94d" letter-spacing="8">銀行</text>
+        <circle class="alarm" cx="618" cy="244" r="11" fill="#ef4444" stroke="#1d2b45" stroke-width="3"/>
+        <g fill="#fffaf0" stroke="#1d2b45" stroke-width="3.5">
+          <rect x="272" y="282" width="26" height="146"/><rect x="338" y="282" width="26" height="146"/>
+          <rect x="536" y="282" width="26" height="146"/><rect x="602" y="282" width="26" height="146"/>
+        </g>
+        <g fill="#7fb6d9" stroke="#1d2b45" stroke-width="3.5">
+          <rect x="302" y="300" width="32" height="72"/><rect x="566" y="300" width="32" height="72"/>
+        </g>
+        <g stroke="#1d2b45" stroke-width="2.5">
+          <line x1="310" y1="300" x2="310" y2="372"/><line x1="318" y1="300" x2="318" y2="372"/><line x1="326" y1="300" x2="326" y2="372"/>
+          <line x1="574" y1="300" x2="574" y2="372"/><line x1="582" y1="300" x2="582" y2="372"/><line x1="590" y1="300" x2="590" y2="372"/>
+        </g>
+        <!-- doors -->
+        <rect x="398" y="296" width="104" height="132" fill="#14233c" stroke="#1d2b45" stroke-width="4"/>
+        <line x1="450" y1="296" x2="450" y2="428" stroke="#3d5a80" stroke-width="4"/>
+        <rect x="410" y="310" width="28" height="52" fill="#2c4a73"/>
+        <rect x="462" y="310" width="28" height="52" fill="#2c4a73"/>
+        <circle cx="440" cy="376" r="4.5" fill="#ffd94d"/><circle cx="460" cy="376" r="4.5" fill="#ffd94d"/>
+        <!-- trees -->
+        <g>
+          <rect x="196" y="372" width="12" height="56" fill="#7c4a21"/>
+          <circle cx="202" cy="344" r="40" fill="#4d9e57"/><circle cx="172" cy="366" r="27" fill="#5cb368"/><circle cx="232" cy="366" r="27" fill="#5cb368"/>
+          <rect x="692" y="372" width="12" height="56" fill="#7c4a21"/>
+          <circle cx="698" cy="344" r="40" fill="#4d9e57"/><circle cx="668" cy="366" r="27" fill="#5cb368"/><circle cx="728" cy="366" r="27" fill="#5cb368"/>
+        </g>
+        <!-- street -->
+        <rect x="0" y="458" width="900" height="102" fill="#3c4657"/>
+        <rect x="0" y="446" width="900" height="14" fill="#aeb9c6"/>
+        <g fill="#f8fafc" opacity=".92">
+          <polygon points="330,560 372,560 396,470 368,470"/>
+          <polygon points="396,560 438,560 452,470 424,470"/>
+          <polygon points="462,560 504,560 508,470 480,470"/>
+          <polygon points="528,560 570,560 564,470 536,470"/>
+        </g>
+        <g fill="#ffd94d">
+          <rect x="40" y="504" width="70" height="9" rx="4"/><rect x="150" y="504" width="70" height="9" rx="4"/>
+          <rect x="680" y="504" width="70" height="9" rx="4"/><rect x="790" y="504" width="70" height="9" rx="4"/>
+        </g>
+        <!-- cones -->
+        <g stroke="#1d2b45" stroke-width="3">
+          <polygon points="120,520 142,520 131,478" fill="#f97316"/>
+          <polygon points="762,520 784,520 773,478" fill="#f97316"/>
+        </g>
+        <rect x="123" y="498" width="16" height="8" fill="#fff"/>
+        <rect x="765" y="498" width="16" height="8" fill="#fff"/>
+      </svg>
+
+      <div id="runners"></div>
+      <div class="flash" id="flash"></div>
+      <div class="scope-vignette"></div>
+
+      <svg class="police-car" id="policeCar" viewBox="0 0 320 132" aria-hidden="true">
+        <ellipse cx="160" cy="121" rx="146" ry="8" fill="rgba(10,20,35,.3)"/>
+        <rect x="126" y="17" width="68" height="10" rx="5" fill="#1d2b45"/>
+        <path class="siren-red" d="M130 18 v-4 a7 7 0 0 1 7-7 h16 a7 7 0 0 1 7 7 v4 z" fill="#ef4444" stroke="#1d2b45" stroke-width="3"/>
+        <path class="siren-blue" d="M160 18 v-4 a7 7 0 0 1 7-7 h16 a7 7 0 0 1 7 7 v4 z" fill="#2563eb" stroke="#1d2b45" stroke-width="3"/>
+        <path d="M20 98 L27 72 Q30 61 48 57 L94 51 L119 30 Q125 24 137 24 L195 24 Q207 24 217 34 L240 52 L282 58 Q301 61 305 75 L307 98 Q307 107 297 107 L283 107 A27 27 0 0 0 229 107 L105 107 A27 27 0 0 0 51 107 L29 107 Q20 107 20 98 Z"
+          fill="#f8fafc" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="104,50 126,31 154,31 154,50" fill="#a8d4f0" stroke="#1d2b45" stroke-width="3.5" stroke-linejoin="round"/>
+        <polygon points="162,31 192,31 208,44 226,50 162,50" fill="#a8d4f0" stroke="#1d2b45" stroke-width="3.5" stroke-linejoin="round"/>
+        <polygon points="25,86 304,74 306,90 27,100" fill="#2563eb"/>
+        <rect x="120" y="52" width="78" height="52" rx="7" fill="none" stroke="rgba(29,43,69,.45)" stroke-width="3"/>
+        <text x="159" y="72" text-anchor="middle" font-size="21" font-weight="900" fill="#1d2b45" letter-spacing="3">警察</text>
+        <rect x="176" y="76" width="16" height="5" rx="2.5" fill="#1d2b45"/>
+        <rect x="228" y="46" width="15" height="10" rx="4" fill="#1d2b45"/>
+        <ellipse cx="298" cy="70" rx="10" ry="7" fill="#fde68a" stroke="#1d2b45" stroke-width="3"/>
+        <rect x="19" y="68" width="10" height="13" rx="3" fill="#ef4444" stroke="#1d2b45" stroke-width="3"/>
+        <circle cx="78" cy="105" r="24" fill="#16233a" stroke="#1d2b45" stroke-width="3"/>
+        <circle cx="78" cy="105" r="11" fill="#cbd5e1"/><circle cx="78" cy="105" r="4" fill="#475569"/>
+        <circle cx="256" cy="105" r="24" fill="#16233a" stroke="#1d2b45" stroke-width="3"/>
+        <circle cx="256" cy="105" r="11" fill="#cbd5e1"/><circle cx="256" cy="105" r="4" fill="#475569"/>
+      </svg>
+
+      <svg id="crosshair" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="34" fill="none" stroke="#0f1c30" stroke-width="3.5"/>
+        <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+        <g stroke="#0f1c30" stroke-width="3.5" stroke-linecap="round">
+          <line x1="50" y1="2" x2="50" y2="30"/><line x1="50" y1="70" x2="50" y2="98"/>
+          <line x1="2" y1="50" x2="30" y2="50"/><line x1="70" y1="50" x2="98" y2="50"/>
+        </g>
+        <circle cx="50" cy="50" r="4" fill="#ef4444"/>
+      </svg>
+
+      <div class="overlay" id="briefing">
+        <div class="panel">
+          <h2>任務簡報</h2>
+          <p>銀行搶匪偽裝成民眾，正從大門逃出來！每個人手上都舉著一個答案牌。</p>
+          <p>搶匪的數學不好，<b>他們拿的永遠是錯誤答案</b>；只有一位真民眾拿著正確答案。</p>
+          <p>你是警方的狙擊手：<b>點選（或輕觸）射擊拿錯誤答案的搶匪</b>，在時間內逮捕 2 名搶匪。誤傷民眾會扣一顆心，3 顆心用完任務結束。也可以按鍵盤 A、B、C 射擊。旁邊的犯人追蹤版會記錄每一名搶匪：逮捕成功會上手銬，逃走的會比 YA。</p>
+          <button type="button" class="btn-primary" id="startBtn">開始任務</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="gSummary">
+        <div class="panel">
+          <h2 id="gSumTitle">任務完成</h2>
+          <div class="big-score" id="gSumScore">0</div>
+          <p class="rank" id="gSumRank"></p>
+          <div class="stats" id="gSumStats"></div>
+          <div class="missed-list" id="gMissedBox"></div>
+          <button class="btn-primary" id="gRestartBtn">再玩一次</button>
+          <button class="btn-ghost" id="gToPracticeBtn">練習模式</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="robber-panel" aria-label="逮捕犯人資訊版">
+      <h2>犯人追蹤版</h2>
+      <p class="rp-sub">共 60 名搶匪</p>
+      <div class="rp-counts" aria-live="polite">
+        <span class="rp-caught">已逮捕<b id="rpCaught">0</b></span>
+        <span class="rp-escaped">已逃走<b id="rpEscaped">0</b></span>
+      </div>
+      <div class="robber-grid" id="robberGrid" aria-hidden="true"></div>
+      <p class="rp-legend"><span class="lg-caught">上手銬＝逮捕成功</span><br><span class="lg-escaped">比 YA＝逃走成功</span></p>
+    </aside>
+    </div>
+
+    <section class="g-explain" id="gExplain" aria-live="polite">
+      <p class="verdict" id="gVerdict"></p>
+      <p class="trap">陷阱：<span id="gTrap"></span></p>
+      <p class="step" id="gStep"></p>
+      <p class="why" id="gWhy"></p>
+      <button class="btn-primary next-btn" id="gNextBtn">下一題 →</button>
+    </section>
+  </section>
+
+  <!-- ================= PRACTICE ================= -->
+  <section id="practiceMode" class="practice-wrap hidden">
+    <div class="meta">
+      <span class="count" id="count">第 1 / 30 題</span>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+      <span class="score" id="score">答對 0</span>
+      <button class="index-btn" id="indexBtn" aria-expanded="false">題號</button>
+      <button class="index-btn" id="newNumbersBtn" aria-label="換一組新數字，重新開始練習">新數字</button>
+    </div>
+    <div class="index-grid" id="indexGrid" aria-label="跳到某一題"></div>
+
+    <main class="card" id="quizCard">
+      <span class="cat" id="cat"></span>
+      <p class="prompt">展開並化簡，正確的是哪一個？</p>
+      <div class="question" id="question"></div>
+      <div class="opts" id="opts"></div>
+      <section class="explain" id="explain" aria-live="polite">
+        <p class="verdict" id="verdict"></p>
+        <p class="trap">陷阱：<span id="trap"></span></p>
+        <p class="step" id="step"></p>
+        <p class="why" id="why"></p>
+      </section>
+    </main>
+
+    <main class="card summary hidden" id="summaryCard">
+      <span class="cat">練習完成</span>
+      <div class="big" id="finalScore">0<small> / 30</small></div>
+      <p class="msg" id="finalMsg"></p>
+      <div class="missed" id="missedBox"></div>
+      <button class="btn-primary" id="restartBtn">再練一次</button>
+    </main>
+
+    <nav class="nav">
+      <button id="prevBtn">← 上一題</button>
+      <button id="nextBtn" class="next">下一題 →</button>
+    </nav>
+  </section>
+</div>
+
+<script>
+var M = "\u2212"; // minus sign
+/* 30 題的題型與陷阱固定，數字每次重新隨機產生：
+   每個產生器用同一組新數字算出題目、正確答案、兩個錯誤選項（常見錯誤算法）、
+   展開步驟和說明。分數仍寫成 a/b 的文字，呈現時由 fmtMath 改成直式。 */
+function ri(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while (b){ var t = a % b; a = b; b = t; } return a || 1; }
+function rat(n, d){
+  d = d || 1;
+  if (d < 0){ n = -n; d = -d; }
+  var g = gcd(n, d);
+  return [n / g, d / g];
+}
+function sgn(n){ return n < 0 ? M + Math.abs(n) : String(n); }
+function fracStr(n, d){
+  var r = rat(n, d);
+  if (r[1] === 1) return sgn(r[0]);
+  return (r[0] < 0 ? M : "") + Math.abs(r[0]) + "/" + r[1];
+}
+function cx(c){
+  if (c === 1) return "x";
+  if (c === -1) return M + "x";
+  return sgn(c) + "x";
+}
+function poly(a, b){
+  if (a === 0) return sgn(b);
+  var s = cx(a);
+  if (b > 0) s += " + " + b;
+  else if (b < 0) s += " " + M + " " + Math.abs(b);
+  return s;
+}
+function constFirst(b, a){
+  var s = sgn(b);
+  if (a > 0) s += " + " + cx(a);
+  else if (a < 0) s += " " + M + " " + cx(-a);
+  return s;
+}
+function ratPoly(A, B){
+  A = rat(A[0], A[1]); B = rat(B[0], B[1]);
+  var s;
+  if (A[0] === 0) s = "0";
+  else if (A[1] === 1) s = cx(A[0]);
+  else if (Math.abs(A[0]) === 1) s = (A[0] < 0 ? M : "") + "x/" + A[1];
+  else s = "(" + fracStr(A[0], A[1]) + ")x";
+  if (B[0] > 0) s += " + " + fracStr(B[0], B[1]);
+  else if (B[0] < 0) s += " " + M + " " + fracStr(-B[0], B[1]);
+  return s;
+}
+function factor(c){ return c < 0 ? "(" + sgn(c) + ")" : String(c); }
+function shuffleArr(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function makeQ(cat, trap, q, correct, wrongs, step, why){
+  var arr = shuffleArr([{ t: correct, ok: true }].concat(
+    wrongs.map(function(t){ return { t: t, ok: false }; })));
+  return {
+    cat: cat, trap: trap, q: q,
+    opts: arr.map(function(o){ return o.t; }),
+    ans: arr.findIndex(function(o){ return o.ok; }),
+    step: step, why: why
+  };
+}
+
+var QUESTION_GENS = [
+  /* 1 正數分配：只乘第一項 */
+  function(){
+    var a = ri(2, 5), b = ri(2, 8);
+    return makeQ("正數分配", "只乘第一項",
+      `${a}(x + ${b})`, poly(a, a * b), [poly(a, b), poly(1, a * b)],
+      `${a}(x + ${b}) = ${a}×x + ${a}×${b} = ${poly(a, a * b)}`,
+      `括號外的 ${a} 要乘進去「每一項」，最常漏掉的是第二項的 ${b}。`);
+  },
+  /* 2 負負得正 */
+  function(){
+    var a = ri(2, 5), b = ri(2, 9);
+    return makeQ("負號陷阱", "負負得正",
+      `${sgn(-a)}(x ${M} ${b})`, poly(-a, a * b), [poly(-a, -a * b), poly(a, a * b)],
+      `(${sgn(-a)})×x + (${sgn(-a)})×(${sgn(-b)}) = ${poly(-a, a * b)}`,
+      `負數乘負數得正數：${sgn(-a)} × (${sgn(-b)}) = +${a * b}，不是 ${sgn(-a * b)}。`);
+  },
+  /* 3 括號前只有負號 */
+  function(){
+    var b = ri(2, 12);
+    return makeQ("負號陷阱", "括號前只有負號",
+      `${M}(x + ${b})`, poly(-1, -b), [poly(-1, b), poly(1, -b)],
+      `${M}(x + ${b}) = (${M}1)×x + (${M}1)×${b} = ${poly(-1, -b)}`,
+      `括號前只有負號，等於乘上 ${M}1，裡面每一項都要變號。`);
+  },
+  /* 4 減號後面有括號 */
+  function(){
+    var b = ri(2, 9), c = b + ri(3, 10);
+    return makeQ("負號陷阱", "減號後面有括號",
+      `${c} ${M} (x ${M} ${b})`, constFirst(c + b, -1),
+      [constFirst(c - b, -1), constFirst(c + b, 1)],
+      `${c} ${M} (x ${M} ${b}) = ${c} ${M} x + ${b} = ${constFirst(c + b, -1)}`,
+      `減去整個括號，${sgn(-b)} 要變成 +${b}。只變第一項是最常見的錯。`);
+  },
+  /* 5 分子每一項都要除 */
+  function(){
+    var d = ri(2, 5), k = ri(1, 3), m = ri(2, 5);
+    return makeQ("分數小數", "分子每一項都要除",
+      `(${poly(d * k, d * m)}) ÷ ${d}`, poly(k, m),
+      [poly(k, d * m), poly(d * k, m)],
+      `(${poly(d * k, d * m)}) ÷ ${d} = ${cx(d * k)}÷${d} + ${d * m}÷${d} = ${poly(k, m)}`,
+      `分子每一項都要除以 ${d}，不能只除第一項、也不能只除第二項。`);
+  },
+  /* 6 分數係數也要分配 */
+  function(){
+    var d = ri(2, 5), m = ri(2, 6), b = d * m;
+    return makeQ("分數小數", "分數係數也要分配",
+      `(1/${d})(x + ${b})`, ratPoly([1, d], [m, 1]),
+      [ratPoly([1, d], [b, 1]), poly(1, m)],
+      `(1/${d})×x + (1/${d})×${b} = ${ratPoly([1, d], [m, 1])}`,
+      `${b} 也要乘 1/${d} 變成 ${m}；x 前面的 1/${d} 不能丟掉。`);
+  },
+  /* 7 小數也要乘第二項 */
+  function(){
+    var pair = pick([[0.5, 4], [0.5, 6], [0.5, 8], [0.5, 10], [0.2, 10],
+      [0.2, 15], [0.4, 5], [0.4, 10], [0.6, 5], [0.8, 5], [0.25, 8], [0.25, 12]]);
+    var c = pair[0], b = pair[1], prod = Math.round(c * b * 100) / 100;
+    return makeQ("分數小數", "小數也要乘第二項",
+      `${c}(x ${M} ${b})`, `${c}x ${M} ${prod}`,
+      [`${c}x ${M} ${b}`, `${c}x + ${prod}`],
+      `${c}×x ${M} ${c}×${b} = ${c}x ${M} ${prod}`,
+      `小數和整數一樣，要分配到每一項：${c} × ${b} = ${prod}。`);
+  },
+  /* 8 展開後還要合併 */
+  function(){
+    var a = ri(2, 4), b = ri(2, 4), c = ri(2, 8), d;
+    do { d = ri(2, 9); } while (d === a * c);
+    return makeQ("正數分配", "展開後還要合併",
+      `${a}(${poly(b, -c)}) + ${d}`, poly(a * b, d - a * c),
+      [poly(a * b, d - c), poly(a * b, -(a * c + d))],
+      `${a}(${poly(b, -c)}) + ${d} = ${poly(a * b, -a * c)} + ${d} = ${poly(a * b, d - a * c)}`,
+      `先展開、再合併常數：${sgn(-a * c)} + ${d} = ${sgn(d - a * c)}。還沒展開就把 ${sgn(-c)} 和 +${d} 先加，是錯的。`);
+  },
+  /* 9 負係數一路跟到底 */
+  function(){
+    var a = ri(2, 5), b = ri(1, 4), c = ri(1, 6), d;
+    do { d = ri(2, 9); } while (d === a * c);
+    return makeQ("負號陷阱", "負係數一路跟到底",
+      `${sgn(-a)}(${poly(b, c)}) ${M} ${d}`, poly(-a * b, -(a * c + d)),
+      [poly(-a * b, a * c - d), poly(a * b, -(a * c + d))],
+      `${sgn(-a)}(${poly(b, c)}) ${M} ${d} = ${poly(-a * b, -a * c)} ${M} ${d} = ${poly(-a * b, -(a * c + d))}`,
+      `${sgn(-a)} × (+${c}) = ${sgn(-a * c)}，再減 ${d} 得 ${sgn(-(a * c + d))}。負號要一路跟到底。`);
+  },
+  /* 10 等號兩邊都要展開 */
+  function(){
+    var a, c, b = ri(2, 8), d = ri(2, 8);
+    do { a = ri(2, 5); c = ri(2, 5); } while (a === c);
+    return makeQ("兩邊與多組", "等號兩邊都要展開",
+      `${a}(${poly(1, -b)}) = ${c}(${poly(1, d)})`,
+      `${poly(a, -a * b)} = ${poly(c, c * d)}`,
+      [`${poly(a, -a * b)} = ${poly(c, d)}`, `${poly(a, -b)} = ${poly(c, d)}`],
+      `左邊：${poly(a, -a * b)}　　右邊：${poly(c, c * d)}`,
+      `等號兩邊有括號，就兩邊都要展開。右邊的 ${c} 也要乘到 ${d}。`);
+  },
+  /* 11 藏起來的 −x */
+  function(){
+    var a = ri(2, 6), b = ri(2, 9);
+    return makeQ("負號陷阱", "藏起來的 " + M + "x",
+      `${a}(${poly(-1, b)})`, poly(-a, a * b), [poly(a, a * b), poly(-a, b)],
+      `${a}×(${M}x) + ${a}×${b} = ${poly(-a, a * b)}`,
+      `${M}x 就是 ${M}1x，乘 ${a} 之後還是負的：${cx(-a)}。`);
+  },
+  /* 12 兩項都負負得正 */
+  function(){
+    var a = ri(2, 6), b = ri(2, 9);
+    return makeQ("負號陷阱", "兩項都負負得正",
+      `${sgn(-a)}(${poly(-1, -b)})`, poly(a, a * b),
+      [poly(a, -a * b), poly(-a, a * b)],
+      `(${sgn(-a)})×(${M}x) + (${sgn(-a)})×(${sgn(-b)}) = ${poly(a, a * b)}`,
+      `兩項都是負負得正，展開後兩項都變成正號。`);
+  },
+  /* 13 兩組括號分開展開 */
+  function(){
+    var a, c, b, d;
+    do {
+      a = ri(2, 5); c = ri(2, 5); b = ri(2, 7); d = ri(2, 7);
+    } while (a * b === c * d);
+    return makeQ("兩邊與多組", "兩組括號分開展開",
+      `${a}(${poly(1, b)}) + ${c}(${poly(1, -d)})`,
+      poly(a + c, a * b - c * d),
+      [poly(a + c, a * b + c * d), poly(a + c, c * d - a * b)],
+      `(${poly(a, a * b)}) + (${poly(c, -c * d)}) = ${poly(a + c, a * b - c * d)}`,
+      `兩組括號分開展開，再合併同類項：常數 ${a * b} ${M} ${c * d} = ${sgn(a * b - c * d)}。`);
+  },
+  /* 14 第二組前是減號 */
+  function(){
+    var a = ri(3, 6), c = ri(2, a - 1), b = ri(2, 8), d = ri(2, 8);
+    return makeQ("兩邊與多組", "第二組前是減號",
+      `${a}(${poly(1, b)}) ${M} ${c}(${poly(1, -d)})`,
+      poly(a - c, a * b + c * d),
+      [poly(a - c, a * b - c * d), poly(a + c, a * b + c * d)],
+      `(${poly(a, a * b)}) ${M} (${poly(c, -c * d)}) = ${cx(a)} + ${a * b} ${M} ${cx(c)} + ${c * d} = ${poly(a - c, a * b + c * d)}`,
+      `${sgn(-c)} 乘 ${sgn(-d)} 得 +${c * d}，這一步錯了，整題就錯。`);
+  },
+  /* 15 兩個負號括號 */
+  function(){
+    var b = ri(3, 10), d = ri(1, b - 1), c = ri(2, 5);
+    return makeQ("兩邊與多組", "兩個負號括號",
+      `${M}(${poly(1, -b)}) ${M} (${poly(c, d)})`,
+      poly(-(1 + c), b - d),
+      [poly(-(1 + c), -(b + d)), poly(-(c - 1), b - d)],
+      `(${poly(-1, b)}) + (${poly(-c, -d)}) = ${poly(-(1 + c), b - d)}`,
+      `兩個括號前都是負號，每一項都要變號，一項都不能漏。`);
+  },
+  /* 16 分子是減法也要全除 */
+  function(){
+    var d = ri(2, 6), k = ri(1, 3), m = ri(2, 6);
+    return makeQ("分數小數", "分子是減法也要全除",
+      `(${poly(d * k, -d * m)}) ÷ ${d}`, poly(k, -m),
+      [poly(k, -d * m), poly(d * k, -m)],
+      `${cx(d * k)}÷${d} ${M} ${d * m}÷${d} = ${poly(k, -m)}`,
+      `兩項都要除以 ${d}：${sgn(-d * m)} ÷ ${d} = ${sgn(-m)}。`);
+  },
+  /* 17 一邊有負號、另一邊別亂動 */
+  function(){
+    var a = ri(2, 6), b = ri(2, 12), c;
+    do { c = ri(2, 9); } while (c === b);
+    return makeQ("兩邊與多組", "一邊有負號、另一邊別亂動",
+      `${M}(${poly(a, -b)}) = ${poly(1, c)}`,
+      `${poly(-a, b)} = ${poly(1, c)}`,
+      [`${poly(-a, -b)} = ${poly(1, c)}`, `${poly(a, b)} = ${poly(1, c)}`],
+      `${M}(${poly(a, -b)}) = ${poly(-a, b)}，所以 ${poly(-a, b)} = ${poly(1, c)}`,
+      `左邊變號時 ${sgn(-b)} 變 +${b}；右邊沒有括號，不要亂動它。`);
+  },
+  /* 18 展開後和外面的 x 合併 */
+  function(){
+    var a = ri(2, 5), b = ri(2, 4), c = ri(2, 9), d = ri(2, a * b - 1);
+    return makeQ("正數分配", "展開後和外面的 x 合併",
+      `${a}(${poly(b, c)}) ${M} ${cx(d)}`, poly(a * b - d, a * c),
+      [poly(a * b - d, c), poly(a * b + d, a * c)],
+      `${a}(${poly(b, c)}) ${M} ${cx(d)} = ${poly(a * b, a * c)} ${M} ${cx(d)} = ${poly(a * b - d, a * c)}`,
+      `先展開得 ${cx(a * b)}，再和 ${cx(-d)} 合併；常數 ${a * c} 不受影響。`);
+  },
+  /* 19 括號套括號：先內層、再外層 */
+  function(){
+    var a = ri(2, 4), b = ri(2, 4), c, e, d;
+    do {
+      c = ri(1, 6);
+      e = pick([-4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
+      d = b * c + e;
+    } while (d <= 0);
+    var correct = poly(a * b, a * e);
+    return makeQ("括號套括號", "先內層、再外層",
+      `${a}[${b}(${poly(1, -c)}) + ${d}]`, correct,
+      [poly(a * b, -a * b * c + d), poly(a * b, a * d)],
+      `先內層：${cx(b)} ${M} ${b * c} + ${d} = ${poly(b, e)}，再乘 ${a} 得 ${correct}`,
+      `括號套括號，先算最裡面，整理完再乘外層的 ${a}。`);
+  },
+  /* 20 內層減括號先變號 */
+  function(){
+    var a = ri(2, 4), b = ri(2, 4), c = ri(2, 9);
+    var correct = poly(a * (1 - b), a * c);
+    return makeQ("括號套括號", "內層減括號先變號",
+      `${a}[x ${M} (${poly(b, -c)})]`, correct,
+      [poly(a * (1 - b), -a * c), poly(a * (1 + b), -a * c)],
+      `內層：x ${M} ${cx(b)} + ${c} = ${poly(1 - b, c)}，再乘 ${a} 得 ${correct}`,
+      `內層減括號時 ${sgn(-c)} 變 +${c}，這是整題的關鍵一步。`);
+  },
+  /* 21 負號和分母都要處理 */
+  function(){
+    var a, b, c, d;
+    do {
+      a = ri(2, 4); b = ri(2, 8); c = ri(2, 5); d = ri(2, 6);
+    } while ((a * c) % d !== 0 || a * c / d < 2 || (a * b) % d === 0);
+    var k = a * c / d;
+    var correct = ratPoly([k, 1], [-a * b, d]);
+    return makeQ("分數運算進階", "負號和分母都要處理",
+      `${sgn(-a)}(${constFirst(b, -c)})/${d}`, correct,
+      [poly(k, -a * b), ratPoly([-k, 1], [-a * b, d])],
+      `${sgn(-a)}(${constFirst(b, -c)})/${d} = (${constFirst(-a * b, a * c)})/${d} = ${correct}`,
+      `先乘 ${sgn(-a)}：${sgn(-a)}×(${cx(-c)}) = +${cx(a * c)}；再每一項除以 ${d}，${cx(a * c)}÷${d} = ${cx(k)}，${sgn(-a * b)} 不能約分就留 ${M}${fracStr(a * b, d)}。`);
+  },
+  /* 22 先約分，兩項都要乘 */
+  function(){
+    var p, d;
+    do { d = ri(3, 7); p = ri(2, d - 1); } while (gcd(p, d) !== 1);
+    var k = ri(2, 4), m = ri(2, 5), a = d * k, b = d * m;
+    return makeQ("分數運算進階", "先約分，兩項都要乘",
+      `(${p}/${d})(${poly(a, -b)})`, poly(p * k, -p * m),
+      [poly(p * k, -b), poly(p * a, -p * b)],
+      `(${p}/${d})×${cx(a)} ${M} (${p}/${d})×${b} = ${poly(p * k, -p * m)}`,
+      `${a} 和 ${b} 都能和分母 ${d} 約分，但兩項都要乘 ${p}/${d}，不能只算第一項。`);
+  },
+  /* 23 分子先展開，再逐項除 */
+  function(){
+    var a, d, b;
+    do {
+      a = ri(2, 6); d = ri(3, 8); b = ri(2, 9);
+    } while (gcd(a, d) !== 1 || (a * b) % d === 0);
+    var correct = ratPoly([a, d], [a * b, d]);
+    return makeQ("分數運算進階", "分子先展開，再逐項除",
+      `${a}(${poly(1, b)})/${d}`, correct,
+      [`(${poly(a, b)})/${d}`, ratPoly([a, d], [b, 1])],
+      `${a}(${poly(1, b)})/${d} = (${poly(a, a * b)})/${d} = ${correct}`,
+      `${a} 要乘到 x 和 ${b}，${d} 也要除到 ${cx(a)} 和 ${a * b}；分子分母不能只挑一項。`);
+  },
+  /* 24 分子前負號，兩項變號 */
+  function(){
+    var d = ri(2, 6), m = ri(2, 5), b = d * m;
+    var correct = ratPoly([-1, d], [m, 1]);
+    return makeQ("分數運算進階", "分子前負號，兩項變號",
+      `${M}(${poly(1, -b)})/${d}`, correct,
+      [ratPoly([-1, d], [-m, 1]), ratPoly([1, d], [m, 1])],
+      `${M}(${poly(1, -b)})/${d} = (${poly(-1, b)})/${d} = ${correct}`,
+      `負號在分子前面，等於分子每一項乘 ${M}1：x 變 ${M}x，${sgn(-b)} 變 +${b}，再除以 ${d}。`);
+  },
+  /* 25 去分母時，兩邊都要乘 */
+  function(){
+    var d = ri(2, 5), k = ri(2, 4), e = d * k, b = ri(2, 12), c = ri(2, 12);
+    var correct = `${poly(k, -k * b)} = ${poly(1, c)}`;
+    return makeQ("分數運算進階", "去分母時，兩邊都要乘",
+      `(${poly(1, -b)})/${d} = (${poly(1, c)})/${e}`, correct,
+      [`${poly(k, -b)} = ${poly(1, c)}`, `${poly(k, -k * b)} = ${poly(k, k * c)}`],
+      `兩邊同乘 ${e}：${k}(${poly(1, -b)}) = ${poly(1, c)}，再展開得 ${correct}`,
+      `左邊 ${e}÷${d} = ${k}，所以 (${poly(1, -b)}) 要乘 ${k}；右邊 ${e}÷${e} = 1，不用再乘。乘進括號時 ${sgn(-b)} 也要乘。`);
+  },
+  /* 26 減 x 要先通分 */
+  function(){
+    var d = ri(2, 6), k = ri(1, 5), a = d + k, b = ri(2, 12);
+    var correct = `(${poly(k, b)})/${d}`;
+    return makeQ("分數運算進階", "減 x 要先通分",
+      `(${poly(a, b)})/${d} ${M} x`, correct,
+      [`(${poly(a - 1, b)})/${d}`, ratPoly([1, d], [b, 1])],
+      `(${poly(a, b)})/${d} ${M} x = (${poly(a, b)})/${d} ${M} ${cx(d)}/${d} = ${correct}`,
+      `x 等於 ${cx(d)}/${d}，不能直接拿 ${cx(a)} 減 x；先通分，分子再相減。`);
+  },
+  /* 27 整數不能直接進分子 */
+  function(){
+    var d = ri(2, 6), m = ri(1, 6), b = d * m, k = ri(3, 9), C = m + k;
+    var correct = `${k} ${M} x/${d}`;
+    return makeQ("分數運算進階", "整數不能直接進分子",
+      `${C} ${M} (${poly(1, b)})/${d}`, correct,
+      [`${C + m} ${M} x/${d}`, `${k - 2} ${M} x/${d}`],
+      `${C} ${M} (${poly(1, b)})/${d} = ${C} ${M} x/${d} ${M} ${m} = ${correct}`,
+      `先把 (${poly(1, b)})/${d} 展開成 x/${d} + ${m}，前面是減號，兩項都要減；${C} 不能直接和分子相加減。`);
+  },
+  /* 28 第二組分數前是減號 */
+  function(){
+    var d, p, q;
+    do {
+      d = ri(3, 6); p = ri(2, 5); q = ri(1, p - 1);
+    } while (gcd(p, d) !== 1 || gcd(q, d) !== 1 || (p - q) % d === 0);
+    var m = ri(2, 6), n = ri(2, 6), b = d * m, c = d * n;
+    var correct = ratPoly([p - q, d], [p * m + q * n, 1]);
+    return makeQ("分數運算進階", "第二組分數前是減號",
+      `(${p}/${d})(${poly(1, b)}) ${M} (${q}/${d})(${poly(1, -c)})`, correct,
+      [ratPoly([p - q, d], [p * m - q * n, 1]),
+       ratPoly([p + q, d], [p * m + q * n, 1])],
+      `(${ratPoly([p, d], [p * m, 1])}) ${M} (${ratPoly([q, d], [-q * n, 1])}) = ${correct}`,
+      `${M}(${q}/${d})×(${sgn(-c)}) = +${q * n}，不是 ${sgn(-q * n)}；係數 ${p}/${d} ${M} ${q}/${d} = ${fracStr(p - q, d)}。`);
+  },
+  /* 29 負分數係數，負負得正 */
+  function(){
+    var d, p;
+    do { d = ri(2, 7); p = ri(2, 6); } while (p === d || gcd(p, d) !== 1);
+    var k = ri(2, 4), m = ri(1, 5), a = d * k, b = d * m;
+    return makeQ("分數運算進階", "負分數係數，負負得正",
+      `${M}(${p}/${d})(${poly(a, -b)})`, poly(-p * k, p * m),
+      [poly(-p * k, -p * m), poly(p * k, -p * m)],
+      `(${sgn(-p)}/${d})×${cx(a)} + (${sgn(-p)}/${d})×(${sgn(-b)}) = ${poly(-p * k, p * m)}`,
+      `${a} 和 ${b} 先和分母 ${d} 約分；第二項負負得正，所以是 +${p * m} 不是 ${sgn(-p * m)}。`);
+  },
+  /* 30 分母是負數，兩項都變號 */
+  function(){
+    var d = ri(2, 7), k = ri(2, 5), m = ri(2, 6), a = d * k, b = d * m;
+    return makeQ("分數運算進階", "分母是負數，兩項都變號",
+      `(${poly(a, -b)})/(${sgn(-d)})`, poly(-k, m),
+      [poly(-k, -m), poly(k, m)],
+      `${cx(a)}÷(${sgn(-d)}) + (${sgn(-b)})÷(${sgn(-d)}) = ${poly(-k, m)}`,
+      `分子每一項都要除以 ${sgn(-d)}；${sgn(-b)} 除以 ${sgn(-d)} 負負得正。`);
+  }
+];
+
+function makeQuestions(prev){
+  return QUESTION_GENS.map(function(gen, i){
+    var q = null;
+    for (var t = 0; t < 80; t++){
+      q = gen();
+      /* 選項不重複，且數字和上一組的同一題不同 */
+      if (new Set(q.opts).size === 3 && (!prev || q.q !== prev[i].q)) break;
+    }
+    return q;
+  });
+}
+var QUESTIONS = makeQuestions();
+
+var TOTAL = QUESTIONS.length;
+var LETTERS = ["A","B","C"];
+var el = function(id){ return document.getElementById(id); };
+
+/* 把題目文字裡的分數改成直式呈現（分子在上、分母在下）：
+   (1/2)x、(x − 6)/3、8/3、x/3、(2x + 6) ÷ 2、2x÷2 都會變成直式分數。
+   資料本身維持原寫法，aria-label 也維持原文字方便朗讀。 */
+function escHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function fracHtml(num, den){
+  num = String(num).trim(); den = String(den).trim();
+  return '<span class="frac" role="math" aria-label="' + escHtml(den) + '分之' + escHtml(num) + '">' +
+    '<span class="frac-num" aria-hidden="true">' + escHtml(num) + '</span>' +
+    '<span class="frac-den" aria-hidden="true">' + escHtml(den) + '</span></span>';
+}
+function fmtMath(text){
+  var s = escHtml(text);
+  /* −2(4 − 3x)/3、2(x + 3)/5：整個分子一起放到分數線上方 */
+  s = s.replace(/([−-]?\d+\([^()]*\))\s*\/\s*(\d+)/g, function(m, num, den){
+    return fracHtml(num, den);
+  });
+  /* (1/2)、(3/4) 這種括號分數係數；負分數接在 + − × 後面時保留括號 */
+  s = s.replace(/\((−?\d+)\/(\d+)\)/g, function(m, num, den, offset, str){
+    var prev = str.slice(0, offset).replace(/\s+$/, "").slice(-1);
+    var f = fracHtml(num, den);
+    var keepParen = num.charAt(0) === "−" && (prev === "+" || prev === "−" || prev === "×");
+    return keepParen ? "(" + f + ")" : f;
+  });
+  /* (x − 6)/3、(4x − 6)/(−2)：括號裡是分子 */
+  s = s.replace(/\(([^()\/]+)\)\s*\/\s*(?:\((−?\d+)\)|(\d+))/g, function(m, num, denParen, den){
+    return fracHtml(num, denParen || den);
+  });
+  /* (2x + 6) ÷ 2、(−6) ÷ (−2)：除法也寫成直式分數 */
+  s = s.replace(/\(([^()]+)\)\s*÷\s*(?:\((−?\d+)\)|(\d+))/g, function(m, num, denParen, den){
+    return fracHtml(num, denParen || den);
+  });
+  /* 2x÷2、−9÷3、4x÷(−2) */
+  s = s.replace(/(−?\d+x|−?\d+|x)\s*÷\s*(?:\((−?\d+)\)|(\d+))/g, function(m, num, denParen, den){
+    return fracHtml(num, denParen || den);
+  });
+  /* 8/3、x/3、2x/3 */
+  s = s.replace(/(\d+x|\d+|x)\s*\/\s*(\d+)/g, function(m, num, den){
+    return fracHtml(num, den);
+  });
+  return s;
+}
+
+/* ================= practice mode ================= */
+var idx = 0;
+var answers = QUESTIONS.map(function(){ return null; });
+var onSummary = false;
+
+function answeredCount(){ return answers.filter(function(a){ return a !== null; }).length; }
+function correctCount(){
+  return answers.filter(function(a,i){ return a === QUESTIONS[i].ans; }).length;
+}
+
+function renderMeta(){
+  el("count").textContent = onSummary ? "完成" : "第 " + (idx+1) + " / " + TOTAL + " 題";
+  el("barFill").style.width = (answeredCount()/TOTAL*100) + "%";
+  el("score").textContent = "答對 " + correctCount();
+  var grid = el("indexGrid");
+  grid.innerHTML = "";
+  QUESTIONS.forEach(function(q,i){
+    var b = document.createElement("button");
+    b.textContent = i+1;
+    if (!onSummary && i === idx) b.className = "current";
+    else if (answers[i] !== null) b.className = answers[i] === q.ans ? "done-good" : "done-bad";
+    b.setAttribute("aria-label","第 " + (i+1) + " 題");
+    b.onclick = function(){
+      idx = i; onSummary = false;
+      el("indexGrid").classList.remove("open");
+      el("indexBtn").setAttribute("aria-expanded","false");
+      render();
+    };
+    grid.appendChild(b);
+  });
+}
+
+function render(){
+  renderMeta();
+  el("quizCard").classList.toggle("hidden", onSummary);
+  el("summaryCard").classList.toggle("hidden", !onSummary);
+  el("prevBtn").disabled = !onSummary && idx === 0;
+  el("nextBtn").textContent = onSummary ? "回到第 " + TOTAL + " 題" :
+    (idx === TOTAL - 1 ? "看結果 ✓" : "下一題 →");
+  if (onSummary){ renderSummary(); return; }
+
+  var q = QUESTIONS[idx];
+  el("cat").textContent = q.cat;
+  el("question").innerHTML = fmtMath(q.q);
+
+  var chosen = answers[idx];
+  var box = el("opts");
+  box.innerHTML = "";
+  q.opts.forEach(function(text,i){
+    var b = document.createElement("button");
+    b.className = "opt";
+    var mark = "";
+    if (chosen !== null){
+      b.disabled = true;
+      if (i === q.ans){ b.classList.add("correct"); mark = "✓"; }
+      else if (i === chosen){ b.classList.add("wrong"); mark = "✕"; }
+      else b.classList.add("dim");
+    }
+    b.innerHTML = '<span class="letter">' + LETTERS[i] + '</span><span></span>' +
+      (mark ? '<span class="mark">' + mark + '</span>' : '');
+    b.children[1].innerHTML = fmtMath(text);
+    b.onclick = function(){
+      if (answers[idx] !== null) return;
+      answers[idx] = i;
+      render();
+    };
+    box.appendChild(b);
+  });
+
+  var ex = el("explain");
+  if (chosen !== null){
+    ex.classList.add("show");
+    var ok = chosen === q.ans;
+    var v = el("verdict");
+    v.textContent = ok ? "答對了！" : "差一點，正確答案是 " + LETTERS[q.ans] + "。";
+    v.className = "verdict " + (ok ? "good" : "bad");
+    el("trap").textContent = q.trap;
+    el("step").innerHTML = fmtMath(q.step);
+    el("why").innerHTML = fmtMath(q.why);
+  } else {
+    ex.classList.remove("show");
+  }
+}
+
+function renderSummary(){
+  var score = correctCount();
+  var unanswered = TOTAL - answeredCount();
+  el("finalScore").innerHTML = score + "<small> / " + TOTAL + "</small>";
+  var msg;
+  if (score === TOTAL) msg = "全部答對，展開的陷阱你都躲過了！";
+  else if (score >= 24) msg = "很穩！把下面錯的陷阱再看一次，就更保險了。";
+  else if (score >= 16) msg = "觀念大致都有，錯的多半是負號和分數。點下面回去複習。";
+  else msg = "沒關係，這 " + TOTAL + " 題本來就是最容易錯的。點下面一題一題看說明，再練一次。";
+  if (unanswered > 0) msg += "（還有 " + unanswered + " 題沒作答）";
+  el("finalMsg").textContent = msg;
+
+  var box = el("missedBox");
+  box.innerHTML = "";
+  var missed = QUESTIONS.map(function(q,i){ return i; })
+    .filter(function(i){ return answers[i] !== QUESTIONS[i].ans; });
+  if (missed.length === 0){
+    box.innerHTML = '<p class="perfect">沒有錯題，太厲害了！</p>';
+    return;
+  }
+  var h = document.createElement("h2");
+  h.textContent = "回去複習這些陷阱：";
+  box.appendChild(h);
+  missed.forEach(function(i){
+    var b = document.createElement("button");
+    var left = document.createElement("span");
+    left.textContent = "第 " + (i+1) + " 題・" + QUESTIONS[i].trap +
+      (answers[i] === null ? "（未作答）" : "");
+    var go = document.createElement("span");
+    go.className = "go"; go.textContent = "看說明 →";
+    b.appendChild(left); b.appendChild(go);
+    b.onclick = function(){ idx = i; onSummary = false; render(); window.scrollTo({top:0}); };
+    box.appendChild(b);
+  });
+}
+
+el("prevBtn").onclick = function(){
+  if (onSummary){ onSummary = false; idx = TOTAL - 1; }
+  else if (idx > 0) idx--;
+  render();
+};
+el("nextBtn").onclick = function(){
+  if (onSummary){ onSummary = false; idx = TOTAL - 1; }
+  else if (idx === TOTAL - 1){
+    onSummary = true;
+    el("indexGrid").classList.remove("open");
+    el("indexBtn").setAttribute("aria-expanded","false");
+  }
+  else idx++;
+  render();
+  window.scrollTo({top:0});
+};
+el("indexBtn").onclick = function(){
+  var g = el("indexGrid");
+  var open = g.classList.toggle("open");
+  el("indexBtn").setAttribute("aria-expanded", open ? "true" : "false");
+};
+el("restartBtn").onclick = function(){
+  regenerateQuestions();
+  window.scrollTo({top:0});
+};
+el("newNumbersBtn").onclick = function(){
+  regenerateQuestions();
+  window.scrollTo({top:0});
+};
+render();
+
+/* ================= sniper game ================= */
+var scene = el("scene"), runnersBox = el("runners"), crosshair = el("crosshair");
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var mode = "game";
+
+var g = {
+  state: "briefing", // briefing | playing | roundEnd | over
+  idx: 0, score: 0, hearts: 3, arrested: 0,
+  shots: 0, hits: 0, missed: [],
+  runners: [], robbers: new Array(60).fill("pending"), timeLeft: 0, timeTotal: 30,
+  caughtThisRound: 0, lastTs: 0, raf: 0,
+  pointer: null, soundOn: true
+};
+
+var SHIRTS = ["#e4572e","#2e86ab","#7fb069","#f2b134","#9b5de5","#00a6a6","#ef476f","#4361ee"];
+var SKINS  = ["#f6c89f","#e8a87c","#c97b4a","#8d5524","#ffdbac"];
+var PANTS  = ["#33415c","#5c374c","#2f5233","#6d597a","#355070","#7f5539"];
+var HATS   = ["#1d2b45","#b91c1c","#166534","#92400e","#4c1d95","#0f766e"];
+
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function personSVG(){
+  var shirt = pick(SHIRTS), skin = pick(SKINS), pants = pick(PANTS), hat = pick(HATS);
+  return '<svg class="person" viewBox="0 0 100 132" aria-hidden="true">' +
+    '<g class="bob">' +
+      '<line x1="36" y1="56" x2="16" y2="14" stroke="' + skin + '" stroke-width="10" stroke-linecap="round"/>' +
+      '<line x1="64" y1="56" x2="84" y2="14" stroke="' + skin + '" stroke-width="10" stroke-linecap="round"/>' +
+      '<g class="leg leg-l"><rect x="37" y="86" width="11" height="38" rx="5.5" fill="' + pants + '"/>' +
+        '<ellipse cx="40" cy="126" rx="9" ry="5" fill="#1d2b45"/></g>' +
+      '<g class="leg leg-r"><rect x="52" y="86" width="11" height="38" rx="5.5" fill="' + pants + '"/>' +
+        '<ellipse cx="60" cy="126" rx="9" ry="5" fill="#1d2b45"/></g>' +
+      '<rect x="31" y="50" width="38" height="42" rx="11" fill="' + shirt + '"/>' +
+      '<rect x="31" y="82" width="38" height="8" fill="rgba(0,0,0,.22)"/>' +
+      '<circle cx="50" cy="36" r="17" fill="' + skin + '"/>' +
+      '<path d="M33 34 a17 17 0 0 1 34 0 z" fill="' + hat + '"/>' +
+      '<rect x="30" y="32" width="40" height="6" rx="3" fill="' + hat + '"/>' +
+      '<rect x="35" y="39" width="30" height="9" rx="4.5" fill="#141c2c"/>' +
+      '<path d="M44 53 q6 4 12 0" stroke="#8a4b2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+    '</g></svg>';
+}
+
+/* ----- sound (synth, no assets) ----- */
+var audioCtx = null;
+function ensureAudio(){
+  if (!g.soundOn) return null;
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq, dur, type, vol, delay){
+  var ctx = ensureAudio(); if (!ctx) return;
+  var t = ctx.currentTime + (delay || 0);
+  var o = ctx.createOscillator(), gn = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  gn.gain.setValueAtTime(vol || .12, t);
+  gn.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(gn); gn.connect(ctx.destination);
+  o.start(t); o.stop(t + dur);
+}
+function shotSound(){
+  var ctx = ensureAudio(); if (!ctx) return;
+  var dur = .16, buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+  var data = buf.getChannelData(0);
+  for (var i = 0; i < data.length; i++)
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2.2);
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 1600;
+  var gn = ctx.createGain(); gn.gain.value = .5;
+  src.connect(filter); filter.connect(gn); gn.connect(ctx.destination);
+  src.start();
+}
+function hitSound(){ tone(880, .12, "sine", .14); tone(1318, .2, "sine", .14, .09); }
+function buzzSound(){ tone(160, .35, "sawtooth", .1); tone(120, .4, "sawtooth", .1, .05); }
+function clearSound(){ [523,659,784,1046].forEach(function(f,i){ tone(f,.22,"triangle",.14,i*.1); }); }
+
+/* ----- HUD ----- */
+function renderHUD(){
+  el("gCount").textContent = "第 " + Math.min(g.idx + 1, TOTAL) + " / " + TOTAL;
+  el("gScore").textContent = g.score;
+  el("gArrested").textContent = g.arrested;
+  var hearts = "";
+  for (var i = 0; i < 3; i++)
+    hearts += i < g.hearts ? "♥" : '<span class="lost">♥</span>';
+  el("gHearts").innerHTML = hearts;
+  var pct = g.timeTotal > 0 ? Math.max(0, g.timeLeft / g.timeTotal * 100) : 100;
+  var fill = el("gTimerFill");
+  fill.style.width = pct + "%";
+  fill.className = g.timeLeft <= 6 && g.state === "playing" ? "low" : "";
+}
+
+/* ----- 犯人追蹤版：逮捕上手銬、逃走比 YA ----- */
+function robberIcon(status, n){
+  var shirt = status === "pending" ? "#94a3b8" : SHIRTS[n % SHIRTS.length];
+  var skin = status === "pending" ? "#cbd5e1" : SKINS[n % SKINS.length];
+  var mouth = status === "escaped"
+    ? '<path d="M26 35 q6 5 12 0" stroke="#8a4b2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    : '<path d="M27 37 q5 -3 10 0" stroke="#8a4b2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  var extra = "";
+  if (status === "caught"){
+    extra =
+      '<line x1="19" y1="43" x2="22" y2="49" stroke="' + skin + '" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<line x1="45" y1="43" x2="42" y2="49" stroke="' + skin + '" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<circle cx="28.5" cy="42" r="3" fill="none" stroke="#334155" stroke-width="2.6"/>' +
+      '<circle cx="35.5" cy="42" r="3" fill="none" stroke="#334155" stroke-width="2.6"/>' +
+      '<circle cx="21" cy="51" r="9.5" fill="rgba(226,232,240,.95)" stroke="#334155" stroke-width="4"/>' +
+      '<circle cx="43" cy="51" r="9.5" fill="rgba(226,232,240,.95)" stroke="#334155" stroke-width="4"/>';
+  } else if (status === "escaped"){
+    extra =
+      '<line x1="43" y1="43" x2="53" y2="25" stroke="' + skin + '" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<line x1="53" y1="25" x2="47" y2="12" stroke="' + skin + '" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<line x1="53" y1="25" x2="59" y2="12" stroke="' + skin + '" stroke-width="4.5" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<rect x="17" y="41" width="30" height="21" rx="9" fill="' + shirt + '"/>' +
+    '<circle cx="32" cy="25" r="15" fill="' + skin + '"/>' +
+    '<path d="M17 23 a15 15 0 0 1 30 0 z" fill="#334155"/>' +
+    '<rect x="15" y="21" width="34" height="5.5" rx="2.75" fill="#334155"/>' +
+    '<rect x="19" y="27" width="26" height="8" rx="4" fill="#141c2c"/>' +
+    '<circle cx="27" cy="31" r="2" fill="#fff"/><circle cx="37" cy="31" r="2" fill="#fff"/>' +
+    mouth + extra + '</svg>';
+}
+function renderRobberBoard(){
+  var grid = el("robberGrid");
+  if (!grid) return;
+  var caught = 0, escaped = 0;
+  grid.innerHTML = g.robbers.map(function(status, i){
+    if (status === "caught") caught++;
+    else if (status === "escaped") escaped++;
+    var label = status === "caught" ? "已逮捕（上手銬）" :
+      status === "escaped" ? "已逃走（比 YA）" : "還沒出現";
+    return '<div class="robber-cell is-' + status + '" title="第 ' +
+      (Math.floor(i / 2) + 1) + ' 題搶匪：' + label + '">' +
+      robberIcon(status, i) +
+      (status === "escaped" ? '<span class="ya-badge">YA!</span>' : '') +
+      '</div>';
+  }).join("");
+  el("rpCaught").textContent = caught;
+  el("rpEscaped").textContent = escaped;
+}
+function resetRobberBoard(){
+  g.robbers = new Array(60).fill("pending");
+  renderRobberBoard();
+}
+
+/* ----- round setup ----- */
+var LANES = [
+  { y: .63, scale: .78 },
+  { y: .77, scale: .92 },
+  { y: .90, scale: 1.06 }
+];
+var START_X = [.20, .50, .80];
+
+function startRound(){
+  var q = QUESTIONS[g.idx];
+  g.state = "playing";
+  scene.classList.add("playing");
+  g.caughtThisRound = 0;
+  g.timeTotal = Math.max(18, 30 - Math.floor(g.idx / 10) * 4);
+  g.timeLeft = g.timeTotal;
+  el("gExplain").classList.remove("show");
+  el("briefing").classList.add("hidden");
+  el("gSummary").classList.add("hidden");
+  el("gCat").textContent = "第 " + (g.idx + 1) + " 題・" + q.cat;
+  el("gQuestion").innerHTML = fmtMath(q.q);
+  el("gHint").innerHTML = "展開這題，射擊拿<b>錯誤答案</b>的搶匪（共 2 名），別誤傷拿正確答案的民眾。";
+
+  runnersBox.innerHTML = "";
+  var lanes = shuffle([0,1,2]);
+  var starts = shuffle(START_X);
+  var speedBoost = Math.floor(g.idx / 10) * .013;
+  var robberSeq = 0;
+  g.runners = q.opts.map(function(text, optIndex){
+    var lane = LANES[lanes[optIndex]];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "runner";
+    btn.setAttribute("aria-label", "射擊選項 " + LETTERS[optIndex] + "：" + text);
+    btn.innerHTML =
+      '<span class="sign"><span class="letter">' + LETTERS[optIndex] + '</span><span class="sign-text"></span></span>' +
+      personSVG() +
+      '<span class="shadow"></span>' +
+      '<span class="stamp"></span>';
+    btn.querySelector(".sign-text").innerHTML = fmtMath(text);
+    runnersBox.appendChild(btn);
+    var r = {
+      el: btn, optIndex: optIndex,
+      isRobber: optIndex !== q.ans,
+      boardIndex: optIndex !== q.ans ? g.idx * 2 + robberSeq++ : -1,
+      x: .5, y: .75, scale: .46,           // at the bank door
+      targetX: starts[optIndex], laneY: lane.y, laneScale: lane.scale,
+      dir: Math.random() < .5 ? -1 : 1,
+      speed: (.05 + Math.random() * .028 + speedBoost) * (reducedMotion ? .35 : 1),
+      emergeDelay: optIndex * .38, emergeT: 0, emerged: false,
+      caught: false, done: false
+    };
+    btn.addEventListener("pointerdown", function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      shootRunner(r, ev);
+    });
+    btn.addEventListener("click", function(ev){
+      if (ev.detail === 0) shootRunner(r, null); // keyboard activation
+    });
+    positionRunner(r);
+    return r;
+  });
+  renderHUD();
+  g.lastTs = 0;
+  cancelAnimationFrame(g.raf);
+  g.raf = requestAnimationFrame(loop);
+}
+
+function positionRunner(r){
+  var w = scene.clientWidth, h = scene.clientHeight;
+  r.el.style.left = (r.x * w) + "px";
+  r.el.style.top = (r.y * h) + "px";
+  r.el.style.zIndex = 10 + Math.round((r.y - .60) * 25); // 11~18，永遠在瞄準器與面板之下
+  r.el.style.transform = "translate(-50%,-100%) scale(" + r.scale + ")";
+  var person = r.el.querySelector(".person");
+  if (person) person.style.transform = r.dir < 0 ? "scaleX(-1)" : "";
+}
+
+function loop(ts){
+  if (mode !== "game" || g.state !== "playing") return;
+  if (!g.lastTs) g.lastTs = ts;
+  var dt = Math.min(.05, (ts - g.lastTs) / 1000);
+  g.lastTs = ts;
+
+  g.timeLeft -= dt;
+  if (g.timeLeft <= 0){
+    g.timeLeft = 0;
+    renderHUD();
+    endRound("timeout");
+    return;
+  }
+
+  var w = scene.clientWidth;
+  var half = (w < 560 ? 59 : 68) / w + .01; // keep signs on screen
+  g.runners.forEach(function(r){
+    if (r.done) return;
+    if (!r.emerged){
+      r.emergeDelay -= dt;
+      if (r.emergeDelay > 0){ r.el.style.opacity = "0"; return; }
+      r.el.style.opacity = "1";
+      r.emergeT += dt / .95;
+      var t = Math.min(1, r.emergeT);
+      var ease = 1 - Math.pow(1 - t, 3);
+      r.x = .5 + (r.targetX - .5) * ease;
+      r.y = .75 + (r.laneY - .75) * ease;
+      r.scale = .46 + (r.laneScale - .46) * ease;
+      if (t >= 1){ r.emerged = true; r.x = r.targetX; }
+    } else if (!r.caught){
+      var widthFactor = Math.max(.8, Math.min(1.6, 700 / w));
+      r.x += r.dir * r.speed * widthFactor * dt;
+      if (r.x < half){ r.x = half; r.dir = 1; }
+      if (r.x > 1 - half){ r.x = 1 - half; r.dir = -1; }
+    }
+    positionRunner(r);
+  });
+
+  if (g.pointer && !reducedMotion){
+    var swayX = Math.sin(ts * .0016) * 6, swayY = Math.cos(ts * .0021) * 5;
+    crosshair.style.left = (g.pointer.x + swayX) + "px";
+    crosshair.style.top = (g.pointer.y + swayY) + "px";
+  }
+  renderHUD();
+  g.raf = requestAnimationFrame(loop);
+}
+
+/* ----- shooting ----- */
+function scenePoint(ev){
+  var rect = scene.getBoundingClientRect();
+  return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+}
+function fireEffects(pt){
+  shotSound();
+  scene.classList.remove("recoil"); void scene.offsetWidth; scene.classList.add("recoil");
+  var car = el("policeCar");
+  car.classList.remove("alert"); void car.offsetWidth; car.classList.add("alert");
+  if (pt){
+    g.pointer = pt;
+    crosshair.style.left = pt.x + "px";
+    crosshair.style.top = pt.y + "px";
+    crosshair.style.opacity = "1";
+  }
+}
+function flash(color){
+  var f = el("flash");
+  f.className = "flash " + color;
+  void f.offsetWidth;
+  f.classList.add("go");
+}
+function floatScore(r, text){
+  var s = document.createElement("div");
+  s.className = "float-score";
+  s.textContent = text;
+  s.style.left = (r.x * scene.clientWidth) + "px";
+  s.style.top = (r.y * scene.clientHeight - 150 * r.scale) + "px";
+  scene.appendChild(s);
+  setTimeout(function(){ s.remove(); }, 1050);
+}
+
+function shootRunner(r, ev){
+  if (mode !== "game" || g.state !== "playing" || r.done || !r.emerged) return;
+  g.shots++;
+  fireEffects(ev ? scenePoint(ev) : { x: r.x * scene.clientWidth, y: r.y * scene.clientHeight - 90 });
+  if (r.isRobber){
+    r.caught = true; r.done = true;
+    r.el.classList.add("caught");
+    r.el.querySelector(".stamp").textContent = "逮捕！";
+    g.hits++; g.arrested++; g.caughtThisRound++;
+    g.robbers[r.boardIndex] = "caught";
+    renderRobberBoard();
+    var pts = 100 + Math.round(g.timeLeft) * 2;
+    g.score += pts;
+    floatScore(r, "+" + pts);
+    hitSound();
+    flash("blue");
+    renderHUD();
+    if (g.caughtThisRound >= 2) endRound("clear");
+  } else {
+    r.done = true;
+    r.el.classList.add("hurt");
+    r.el.querySelector(".stamp").textContent = "誤傷！";
+    g.hearts--;
+    buzzSound();
+    flash("red");
+    renderHUD();
+    endRound("civilian");
+  }
+}
+
+scene.addEventListener("pointermove", function(ev){
+  if (mode !== "game") return;
+  g.pointer = scenePoint(ev);
+  crosshair.style.left = g.pointer.x + "px";
+  crosshair.style.top = g.pointer.y + "px";
+  crosshair.style.opacity = g.state === "playing" ? "1" : "0";
+});
+scene.addEventListener("pointerleave", function(){
+  g.pointer = null;
+  crosshair.style.opacity = "0";
+});
+scene.addEventListener("pointerdown", function(ev){
+  if (mode !== "game" || g.state !== "playing") return;
+  if (ev.target.closest(".runner") || ev.target.closest(".overlay")) return;
+  g.shots++;
+  var pt = scenePoint(ev);
+  fireEffects(pt);
+  var puff = document.createElement("div");
+  puff.className = "puff";
+  puff.style.left = pt.x + "px";
+  puff.style.top = pt.y + "px";
+  scene.appendChild(puff);
+  setTimeout(function(){ puff.remove(); }, 500);
+  g.score = Math.max(0, g.score - 10);
+  renderHUD();
+});
+
+/* ----- round end / summary ----- */
+function endRound(result){
+  if (g.state !== "playing") return;
+  g.state = "roundEnd";
+  scene.classList.remove("playing");
+  crosshair.style.opacity = "0";
+  g.runners.forEach(function(r){
+    if (r.isRobber && !r.caught) g.robbers[r.boardIndex] = "escaped";
+  });
+  renderRobberBoard();
+  cancelAnimationFrame(g.raf);
+  var q = QUESTIONS[g.idx];
+  var verdict = el("gVerdict");
+  if (result === "clear"){
+    g.runners.forEach(function(r){
+      if (!r.isRobber){ r.done = true; r.el.classList.add("safe"); }
+    });
+    var bonus = 50 + g.hearts * 10;
+    g.score += bonus;
+    verdict.textContent = "兩名搶匪逮捕！民眾安全，獎勵 +" + bonus + " 分。";
+    verdict.className = "verdict good";
+    clearSound();
+  } else if (result === "civilian"){
+    g.runners.forEach(function(r){
+      if (r.isRobber && !r.caught){
+        r.done = true; r.el.classList.add("escaped");
+        r.el.querySelector(".stamp").textContent = "逃走";
+      }
+    });
+    g.missed.push(g.idx);
+    verdict.innerHTML = fmtMath("誤傷民眾！他拿的是正確答案 " + LETTERS[q.ans] + "（" + q.opts[q.ans] + "）。");
+    verdict.className = "verdict bad";
+  } else { // timeout
+    g.runners.forEach(function(r){
+      if (r.isRobber && !r.caught){
+        r.done = true; r.el.classList.add("escaped");
+        r.el.querySelector(".stamp").textContent = "逃走";
+      } else if (!r.isRobber){
+        r.done = true; r.el.classList.add("safe");
+      }
+    });
+    g.missed.push(g.idx);
+    verdict.innerHTML = fmtMath("時間到，搶匪逃走了！正確答案是 " + LETTERS[q.ans] + "（" + q.opts[q.ans] + "）。");
+    verdict.className = "verdict bad";
+    buzzSound();
+  }
+  el("gTrap").textContent = q.trap;
+  el("gStep").innerHTML = fmtMath(q.step);
+  el("gWhy").innerHTML = fmtMath(q.why);
+  el("gExplain").classList.add("show");
+  el("gNextBtn").textContent =
+    g.hearts <= 0 ? "看任務結果" :
+    g.idx === TOTAL - 1 ? "看任務結果" : "下一題 →";
+  renderHUD();
+  setTimeout(function(){
+    el("gExplain").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+  }, 350);
+}
+
+function showSummary(){
+  g.state = "over";
+  scene.classList.remove("playing");
+  crosshair.style.opacity = "0";
+  cancelAnimationFrame(g.raf);
+  el("gExplain").classList.remove("show");
+  var finished = g.hearts > 0;
+  el("gSumTitle").textContent = finished ? "任務完成！" : "任務結束";
+  el("gSumScore").textContent = g.score;
+  var rank;
+  if (g.arrested >= 55) rank = "稱號：神射手";
+  else if (g.arrested >= 45) rank = "稱號：特勤狙擊手";
+  else if (g.arrested >= 30) rank = "稱號：見習狙擊手";
+  else rank = "稱號：新手警員";
+  if (!finished) rank += "（心用完了，練好陷阱再來）";
+  el("gSumRank").textContent = rank;
+  var acc = g.shots > 0 ? Math.round(g.hits / g.shots * 100) : 0;
+  el("gSumStats").innerHTML =
+    "<span>逮捕 " + g.arrested + " / 60</span>" +
+    "<span>命中率 " + acc + "%</span>" +
+    "<span>剩餘 ♥ " + Math.max(0, g.hearts) + "</span>";
+  var box = el("gMissedBox");
+  box.innerHTML = "";
+  if (g.missed.length === 0){
+    box.innerHTML = "<h3>沒有漏掉的陷阱，太厲害了！</h3>";
+  } else {
+    var h = document.createElement("h3");
+    h.textContent = "這些陷阱讓搶匪跑了，點了去練習模式複習：";
+    box.appendChild(h);
+    g.missed.forEach(function(i){
+      var b = document.createElement("button");
+      var left = document.createElement("span");
+      left.textContent = "第 " + (i + 1) + " 題・" + QUESTIONS[i].trap;
+      var go = document.createElement("span");
+      go.className = "go"; go.textContent = "去複習 →";
+      b.appendChild(left); b.appendChild(go);
+      b.onclick = function(){
+        setMode("practice");
+        idx = i; onSummary = false; render();
+        window.scrollTo({top:0});
+      };
+      box.appendChild(b);
+    });
+  }
+  el("gSummary").classList.remove("hidden");
+  renderHUD();
+}
+
+function resetGame(){
+  g.idx = 0; g.score = 0; g.hearts = 3; g.arrested = 0;
+  g.shots = 0; g.hits = 0; g.missed = [];
+  resetRobberBoard();
+  startRound();
+}
+
+/* 換一組新數字：30 題題型不變、數字全部重新隨機，
+   練習作答與遊戲進度一起歸零，避免舊答案對到新題目。 */
+function resetGameToBriefing(){
+  cancelAnimationFrame(g.raf);
+  g.state = "briefing";
+  scene.classList.remove("playing");
+  resetRobberBoard();
+  g.idx = 0; g.score = 0; g.hearts = 3; g.arrested = 0;
+  g.shots = 0; g.hits = 0; g.missed = []; g.runners = [];
+  g.timeLeft = 0; g.timeTotal = 30; g.caughtThisRound = 0;
+  runnersBox.innerHTML = "";
+  el("briefing").classList.remove("hidden");
+  el("gSummary").classList.add("hidden");
+  el("gExplain").classList.remove("show");
+  el("gCat").textContent = "任務簡報";
+  el("gQuestion").textContent = "準備好了嗎，狙擊手？";
+  el("gHint").innerHTML = "展開下面這題，射擊拿<b>錯誤答案</b>的搶匪，別誤傷拿正確答案的民眾。";
+  crosshair.style.opacity = "0";
+  renderHUD();
+}
+function regenerateQuestions(){
+  QUESTIONS = makeQuestions(QUESTIONS);
+  answers = QUESTIONS.map(function(){ return null; });
+  idx = 0; onSummary = false;
+  el("indexGrid").classList.remove("open");
+  el("indexBtn").setAttribute("aria-expanded", "false");
+  render();
+  resetGameToBriefing();
+}
+
+el("startBtn").onclick = function(){ ensureAudio(); regenerateQuestions(); resetGame(); };
+el("gRestartBtn").onclick = function(){ ensureAudio(); regenerateQuestions(); resetGame(); };
+el("gToPracticeBtn").onclick = function(){ setMode("practice"); };
+el("gNextBtn").onclick = function(){
+  if (g.hearts <= 0 || g.idx === TOTAL - 1){ showSummary(); return; }
+  g.idx++;
+  startRound();
+  scene.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+};
+el("soundBtn").onclick = function(){
+  g.soundOn = !g.soundOn;
+  el("soundBtn").textContent = g.soundOn ? "音效開" : "音效關";
+  if (g.soundOn) ensureAudio();
+};
+
+document.addEventListener("keydown", function(ev){
+  if (mode !== "game") return;
+  var key = ev.key.toLowerCase();
+  if (g.state === "playing"){
+    var map = { a:0, b:1, c:2, "1":0, "2":1, "3":2 };
+    if (key in map){
+      var r = g.runners.filter(function(x){ return x.optIndex === map[key]; })[0];
+      if (r) shootRunner(r, null);
+    }
+  } else if (g.state === "roundEnd" && (key === "enter" || key === " ")){
+    if (document.activeElement === el("gNextBtn")) return;
+    ev.preventDefault();
+    el("gNextBtn").click();
+  }
+});
+
+/* ================= mode toggle ================= */
+function setMode(next){
+  mode = next;
+  el("gameMode").classList.toggle("hidden", next !== "game");
+  el("practiceMode").classList.toggle("hidden", next !== "practice");
+  el("modeGameBtn").setAttribute("aria-pressed", next === "game" ? "true" : "false");
+  el("modePracticeBtn").setAttribute("aria-pressed", next === "practice" ? "true" : "false");
+  if (next === "game" && g.state === "playing"){
+    g.lastTs = 0;
+    cancelAnimationFrame(g.raf);
+    g.raf = requestAnimationFrame(loop);
+    g.runners.forEach(positionRunner);
+  }
+}
+el("modeGameBtn").onclick = function(){ setMode("game"); };
+el("modePracticeBtn").onclick = function(){ setMode("practice"); };
+
+renderRobberBoard();
+renderHUD();
+</script>
+</body>
+</html>
